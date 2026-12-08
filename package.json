@@ -1,0 +1,13 @@
+{
+  "name": "hjk-ottelut",
+  "version": "1.0.0",
+  "private": true,
+  "description": "HJK:n otteluohjelma Palloliiton tulospalvelun näkyvästä ottelunäkymästä.",
+  "scripts": {
+    "scrape": "node scripts/scrape-matches.js",
+    "serve": "npx --yes serve ."
+  },
+  "dependencies": {
+    "playwright": "^1.57.0"
+  }
+}

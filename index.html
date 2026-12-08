@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="fi">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#071b3a" />
+    <meta name="description" content="HJK:n ottelut yhdessä näkymässä. Suodata otteluita ikäluokan, pelipaikan ja tyypin mukaan." />
+    <title>HJK ottelut — Otteluohjelma</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+      tailwind.config = {
+        theme: {
+          extend: {
+            colors: {
+              hjk: { 950: '#071b3a', 900: '#0a2854', 800: '#10366f', 100: '#e8f0fb', 50: '#f5f8fd' },
+              lime: { 400: '#c6e64b', 500: '#b5d932' }
+            },
+            fontFamily: { sans: ['Inter', 'ui-sans-serif', 'system-ui', 'sans-serif'] },
+            boxShadow: { card: '0 12px 35px -22px rgba(7, 27, 58, .28)' }
+          }
+        }
+      };
+    </script>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+    <style>
+      body { font-family: 'DM Sans', ui-sans-serif, system-ui, sans-serif; }
+      :focus-visible { outline: 3px solid #b5d932; outline-offset: 3px; }
+      input[type="checkbox"] { accent-color: #10366f; }
+    </style>
+  </head>
+  <body class="min-h-screen bg-hjk-50 text-slate-900 antialiased">
+    <header class="relative overflow-hidden bg-hjk-950 text-white">
+      <div class="absolute -right-20 -top-32 h-96 w-96 rounded-full border-[56px] border-white/[.04]"></div>
+      <div class="absolute -right-2 top-20 h-56 w-56 rounded-full border border-lime-400/20"></div>
+      <div class="relative mx-auto max-w-7xl px-4 pb-10 pt-5 sm:px-6 sm:pb-14 lg:px-8">
+        <nav class="flex items-center justify-between" aria-label="Päänavigaatio">
+          <a href="./" class="flex items-center gap-3" aria-label="HJK ottelut, etusivu">
+            <span class="grid h-11 w-11 place-items-center rounded-xl bg-lime-400 text-sm font-extrabold tracking-tight text-hjk-950">HJK</span>
+            <span class="text-sm font-bold tracking-wide text-white/90">OTTELUOHJELMA</span>
+          </a>
+          <a href="https://tulospalvelu.palloliitto.fi/club/1/matches/fixture" target="_blank" rel="noreferrer" class="hidden items-center gap-2 rounded-full border border-white/20 px-4 py-2 text-sm font-semibold text-white/85 transition hover:border-lime-400 hover:text-lime-400 sm:inline-flex">
+            Palloliiton tulospalvelu <span aria-hidden="true">↗</span>
+          </a>
+        </nav>
+        <div class="mt-12 max-w-2xl sm:mt-16">
+          <p class="mb-3 flex items-center gap-2 text-xs font-bold uppercase tracking-[.2em] text-lime-400"><span class="h-1.5 w-1.5 rounded-full bg-lime-400"></span> Sinivalkoisten ottelut</p>
+          <h1 class="text-4xl font-extrabold tracking-tight sm:text-5xl">Ottelut <span class="text-white/45">kalenterissa.</span></h1>
+          <p class="mt-4 max-w-xl text-base leading-7 text-blue-100/75">Kaikki HJK:n tulevat kohtaamiset selkeästi yhdessä paikassa. Löydä seuraava peli ja tule kannustamaan.</p>
+        </div>
+        <div class="mt-9 flex flex-wrap items-center gap-x-6 gap-y-3 text-sm text-blue-100/70">
+          <span class="inline-flex items-center gap-2"><span class="h-2 w-2 rounded-full bg-lime-400"></span><span id="match-count">Haetaan otteluita…</span></span>
+          <span id="updated-at" class="inline-flex items-center gap-2"><span aria-hidden="true">◷</span> Päivitetään lähteestä</span>
+        </div>
+      </div>
+    </header>
+
+    <main class="mx-auto max-w-7xl px-4 py-8 sm:px-6 sm:py-10 lg:px-8">
+      <section aria-labelledby="filters-heading" class="mb-8 rounded-2xl border border-slate-200/80 bg-white p-4 shadow-card sm:p-5">
+        <div class="mb-4 flex flex-wrap items-center justify-between gap-2">
+          <h2 id="filters-heading" class="text-sm font-extrabold tracking-wide text-hjk-950">Löydä ottelu</h2>
+          <button id="reset-filters" type="button" class="text-xs font-bold text-hjk-800 underline decoration-hjk-800/30 underline-offset-4 hover:decoration-hjk-800">Tyhjennä rajaukset</button>
+        </div>
+        <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          <label class="block text-xs font-bold text-slate-600">Ikäluokka
+            <select id="age-filter" class="mt-2 block w-full rounded-xl border border-slate-200 bg-white px-3 py-3 text-sm font-medium text-slate-800 focus:border-hjk-800 focus:outline-none">
+              <option value="all">Kaikki ikäluokat</option>
+            </select>
+          </label>
+          <label class="block text-xs font-bold text-slate-600">Ottelupaikka
+            <select id="venue-filter" class="mt-2 block w-full rounded-xl border border-slate-200 bg-white px-3 py-3 text-sm font-medium text-slate-800 focus:border-hjk-800 focus:outline-none">
+              <option value="all">Koti- ja vieraspelit</option>
+              <option value="home">Kotipelit</option>
+              <option value="away">Vieraspelit</option>
+            </select>
+          </label>
+          <label class="block text-xs font-bold text-slate-600">Ottelutyyppi
+            <select id="type-filter" class="mt-2 block w-full rounded-xl border border-slate-200 bg-white px-3 py-3 text-sm font-medium text-slate-800 focus:border-hjk-800 focus:outline-none">
+              <option value="all">Kaikki ottelut</option>
+              <option value="official">Viralliset</option>
+              <option value="friendly">Harjoitusottelut</option>
+            </select>
+          </label>
+          <label class="block text-xs font-bold text-slate-600">Haku
+            <span class="relative mt-2 block">
+              <span class="pointer-events-none absolute inset-y-0 left-3 grid place-items-center text-slate-400" aria-hidden="true">⌕</span>
+              <input id="search-filter" type="search" placeholder="Joukkue, sarja, kenttä…" class="block w-full rounded-xl border border-slate-200 bg-white py-3 pl-9 pr-3 text-sm font-medium text-slate-800 placeholder:text-slate-400 focus:border-hjk-800 focus:outline-none" />
+            </span>
+          </label>
+        </div>
+        <label class="mt-4 inline-flex cursor-pointer items-center gap-2.5 text-sm font-semibold text-slate-700">
+          <input id="changed-filter" type="checkbox" class="h-4 w-4 rounded border-slate-300" /> Näytä vain muuttuneet ottelut
+        </label>
+      </section>
+
+      <section aria-live="polite" aria-label="Ottelut">
+        <div id="results-summary" class="mb-4 text-sm font-semibold text-slate-500"></div>
+        <div id="matches-list" class="space-y-8"></div>
+        <div id="empty-state" class="hidden rounded-2xl border border-dashed border-slate-300 bg-white px-6 py-14 text-center">
+          <span class="mx-auto grid h-14 w-14 place-items-center rounded-2xl bg-hjk-100 text-2xl text-hjk-800" aria-hidden="true">⚽</span>
+          <h2 id="empty-title" class="mt-4 text-lg font-extrabold text-hjk-950">Otteluita ei löytynyt</h2>
+          <p id="empty-copy" class="mx-auto mt-2 max-w-md text-sm leading-6 text-slate-500">Kokeile muuttaa hakusanaa tai suodattimia.</p>
+        </div>
+      </section>
+      <footer class="mt-14 border-t border-slate-200 py-6 text-center text-xs leading-5 text-slate-500">
+        Ottelutiedot haetaan Palloliiton tulospalvelusta. Tarkista mahdolliset viime hetken muutokset <a class="font-semibold text-hjk-800 underline underline-offset-2" href="https://tulospalvelu.palloliitto.fi/club/1/matches/fixture" target="_blank" rel="noreferrer">alkuperäisestä otteluohjelmasta</a>.
+      </footer>
+    </main>
+    <script src="app.js" defer></script>
+  </body>
+</html>
