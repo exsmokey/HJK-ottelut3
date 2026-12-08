@@ -1,0 +1,34 @@
+name: Hae HJK:n ottelut
+
+on:
+  schedule:
+    - cron: "17 5 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  scrape:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - run: npm run scrape
+      - run: node -e "const d=JSON.parse(require('fs').readFileSync('matches.json','utf8')); if(!d.matches) throw new Error('matches puuttuu'); console.log(d.matches.length+' ottelua')"
+
+      - name: Commitoi päivitys
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add matches.json
+          git diff --cached --quiet || (git commit -m "Päivitä HJK:n ottelut" && git push)
