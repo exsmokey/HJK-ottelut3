@@ -20,7 +20,7 @@ jobs:
         with:
           node-version: 20
 
-      - run: npm ci
+      - run: npm install
       - run: npx playwright install --with-deps chromium
       - run: npm run scrape
       - run: node -e "const d=JSON.parse(require('fs').readFileSync('matches.json','utf8')); if(!d.matches) throw new Error('matches puuttuu'); console.log(d.matches.length+' ottelua')"
