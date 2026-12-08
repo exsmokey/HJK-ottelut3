@@ -1,36 +1,29 @@
-# HJK:n ottelut
+# HJK-ottelut3
 
-Suomenkielinen, responsiivinen ottelusivu ja Playwright-skripti, joka lukee ottelut Palloliiton tulospalvelun selain-näkymästä. API-avaimia ei tarvita.
+Suomenkielinen HJK:n ottelusivusto.
 
-## Käyttöönotto
+## Haku
 
-```sh
+Ottelut haetaan Playwright-skriptillä Palloliiton julkisesta sivusta, eikä API-avainta tarvita:
+
+```bash
 npm install
 npx playwright install chromium
 npm run scrape
+```
+
+Ottelutiedot tallentuvat `matches.json`-tiedostoon.
+
+## Paikallinen esikatselu
+
+```bash
 npm run serve
 ```
 
-Avaa `serve`-komennon tulostama osoite. Skripti tallentaa ottelut juureen tiedostoon `matches.json`; sivu lukee tiedoston selaimessa. Scraper vertaa uutta tulosta edelliseen `matches.json`-tiedostoon ja merkitsee muutokset (`changed`) seuraavaan haun tulokseen.
+## Julkaisu
 
-Sivusto on staattinen eikä tee verkkohakuja selaimesta. Päivitä ottelut suorittamalla scraper uudelleen. Palloliitto voi muuttaa sivun rakennetta; silloin `scripts/scrape-matches.js`-tiedoston DOM-poimintaa voi joutua päivittämään.
+1. Ota GitHub Pages käyttöön repositorion **Settings → Pages → Build and deployment → GitHub Actions** -kohdassa.
+2. Aja **Hae HJK:n ottelut** -workflow Actions-välilehdeltä. Workflow hakee ja sitouttaa `matches.json`-tiedoston.
+3. **Julkaise GitHub Pagesiin** -workflow julkaisee sivuston automaattisesti jokaisen `main`-haaran muutoksen jälkeen.
 
-## Ottelutiedoston rakenne
-
-```json
-[
-  {
-    "id": "ottelun-yksilollinen-tunniste",
-    "date": "2026-06-15",
-    "time": "18:00",
-    "homeTeam": "HJK",
-    "awayTeam": "Vastustaja",
-    "competition": "Sarja",
-    "venue": "Kenttä",
-    "ageGroup": "Miehet",
-    "matchType": "official",
-    "changed": false,
-    "url": "https://tulospalvelu.palloliitto.fi/..."
-  }
-]
-```
+Scraper workflow voidaan ajaa myös käsin tai kerran vuorokaudessa ajastetusti.
